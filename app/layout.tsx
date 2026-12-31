@@ -10,28 +10,32 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://planit-liart.vercel.app"),
   title: {
     default: "Planit | Collaborative Task Management Tool",
     template: `%s | Planit | Collaborative Task Management Tool`,
   },
   description:
-    "Planit is an intuitive and feature-rich task management application designed to help teams organize, prioritize, and collaborate on projects efficiently. Inspired by Trello, this clone offers a seamless user experience with functionalities that allow users to create boards, lists, and cards to represent their projects and tasks. Each card can be enriched with descriptions, due dates, labels, and comments, fostering effective communication and project tracking within teams.",
+    "Planit is a simple task board for teams. Plan work with boards, lists and cards, share them with your workspace, and see what changed.",
   openGraph: {
     title: "Planit | Collaborative Task Management Tool",
     images: [
       {
-        url: "https://github.com/psykat1116/Planit/blob/master/public/OpenGraph.png?raw=true",
-        width: 1280,
-        height: 640,
-        alt: "Planit | Collaborative Task Management Tool",
+        url: "/OpenGraph.png",
+        width: 1200,
+        height: 630,
+        alt: "Planit logo beside a task board with To do, Doing and Done lists",
       },
     ],
     description:
-      "Planit is an intuitive and feature-rich task management application designed to help teams organize, prioritize, and collaborate on projects efficiently. Inspired by Trello, this clone offers a seamless user experience with functionalities that allow users to create boards, lists, and cards to represent their projects and tasks. Each card can be enriched with descriptions, due dates, labels, and comments, fostering effective communication and project tracking within teams.",
+      "Planit is a simple task board for teams. Plan work with boards, lists and cards, share them with your workspace, and see what changed.",
     type: "website",
     url: "https://planit-liart.vercel.app/",
     siteName: "Planit",
     locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
   authors: {
     name: "Saikat Samanta",

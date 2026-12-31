@@ -10,14 +10,14 @@ import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
   if (!userId || !orgId) {
     return {
       error: "Unauthorized",
     };
   }
 
-  const { title, id, boardId, description } = data;
+  const { title, id, boardId, description, dueDate, isComplete } = data;
   let card;
 
   try {
@@ -34,6 +34,8 @@ const handler = async (data: InputType): Promise<ReturnType> => {
       data: {
         title,
         description,
+        dueDate,
+        isComplete,
       },
     });
 

@@ -10,7 +10,7 @@ import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
 
   if (!userId || !orgId) {
     return {
@@ -22,6 +22,17 @@ const handler = async (data: InputType): Promise<ReturnType> => {
 
   let cards;
   try {
+    // The update below only checks where each card is now, so check where it is
+    // going too: every destination list must be on this workspace's board.
+    const listIds = Array.from(new Set(items.map((card) => card.listId)));
+    const allowedLists = await db.list.count({
+      where: { id: { in: listIds }, boardId, archivedAt: null, board: { orgId } },
+    });
+
+    if (allowedLists !== listIds.length) {
+      return { error: "List not found" };
+    }
+
     const transaction = items.map((card) => {
       return db.card.update({
         where: {

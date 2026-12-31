@@ -9,7 +9,7 @@ import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
 
   if (!userId || !orgId) {
     return {
@@ -31,6 +31,8 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     const list = await db.list.findUnique({
       where: {
         id: listId,
+        boardId,
+        archivedAt: null,
         board: {
           orgId,
         },

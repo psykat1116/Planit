@@ -10,18 +10,16 @@ interface ActivityItemProps {
 
 const ActivityItem = ({ data }: ActivityItemProps) => {
   return (
-    <li className="flex items-start gap-x-2">
-      <Avatar className="h-8 w-8">
-        <AvatarImage src={data.userImage} alt={data.userName} />
+    <li className="flex items-start gap-x-3">
+      <Avatar className="h-8 w-8 bg-neutral-200">
+        <AvatarImage src={data.userImage} alt="" />
       </Avatar>
-      <div className="flex flex-col space-y-0.5">
-        <p className="text-sm text-muted-foreground">
-          <span className="font-semibold lowercase text-nutral-700">
-            {data.userName}
-          </span>{" "}
+      <div className="min-w-0 space-y-0.5">
+        <p className="text-sm text-neutral-600 wrap-break-word">
+          <span className="font-medium text-neutral-900">{data.userName}</span>{" "}
           {generateMessage(data)}
         </p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-neutral-500">
           {format(new Date(data.createdAt), "MMM d, yyyy 'at' h:mm a")}
         </p>
       </div>

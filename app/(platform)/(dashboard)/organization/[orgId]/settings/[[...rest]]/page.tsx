@@ -3,21 +3,20 @@ import { OrganizationProfile } from "@clerk/nextjs";
 
 const Page = () => {
   return (
-    <div className="w-full flex items-center justify-center">
-      <OrganizationProfile
-        appearance={{
-          elements: {
-            rootBox: {
-              marginBottom: "1rem",
-            },
-            cardBox: {
-              boxShadow: "none",
-              border: "1px solid #e2e2e4"
-            },
+    <OrganizationProfile
+      appearance={{
+        variables: { colorPrimary: "#171717" },
+        elements: {
+          rootBox: { width: "100%" },
+          cardBox: {
+            width: "100%",
+            maxWidth: "none",
+            boxShadow: "none",
+            border: "1px solid #e5e5e5",
           },
-        }}
-      />
-    </div>
+        },
+      }}
+    />
   );
 };
 

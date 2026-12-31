@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { db } from "./db";
 
 export const increamentAvilableCount = async () => {
-  const { orgId } = auth();
+  const { orgId } = await auth();
 
   if (!orgId) {
     throw new Error("Unauthorized");
@@ -32,7 +32,7 @@ export const increamentAvilableCount = async () => {
 };
 
 export const decreamentAvilableCount = async () => {
-  const { orgId } = auth();
+  const { orgId } = await auth();
 
   if (!orgId) {
     throw new Error("Unauthorized");
@@ -62,7 +62,7 @@ export const decreamentAvilableCount = async () => {
 };
 
 export const hasAvailableCount = async () => {
-  const { orgId } = auth();
+  const { orgId } = await auth();
 
   if (!orgId) {
     throw new Error("Unauthorized");
@@ -82,7 +82,7 @@ export const hasAvailableCount = async () => {
 };
 
 export const getAvailableCount = async () => {
-  const { orgId } = auth();
+  const { orgId } = await auth();
 
   if (!orgId) {
     return 0;

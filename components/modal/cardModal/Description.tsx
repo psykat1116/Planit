@@ -5,16 +5,15 @@ import FormTextarea from "@/components/form/FormTextarea";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAction } from "@/hooks/useAction";
-import { CardWithList } from "@/types";
+import { CardDetails } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlignLeft } from "lucide-react";
 import { useParams } from "next/navigation";
 import React, { ElementRef, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useEventListener, useOnClickOutside } from "usehooks-ts";
 
 interface DescriptionProps {
-  data: CardWithList;
+  data: CardDetails;
 }
 
 const Description = ({ data }: DescriptionProps) => {
@@ -57,7 +56,7 @@ const Description = ({ data }: DescriptionProps) => {
   };
 
   useEventListener("keydown", onKeyDown);
-  useOnClickOutside(formRef, DisableEditing);
+  useOnClickOutside(formRef as React.RefObject<HTMLElement>, DisableEditing);
 
   const onSubmit = (formData: FormData) => {
     const description = formData.get("description") as string;
@@ -70,10 +69,11 @@ const Description = ({ data }: DescriptionProps) => {
   };
 
   return (
-    <div className="flex items-start gap-x-3 w-full md:w-1/2">
-      <AlignLeft className="h-5 w-5 mt-0.5 text-neutral-700" />
-      <div className="w-full">
-        <p className="font-bold text-neutral-700 mb-2">Description</p>
+    <div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold text-neutral-900">
+          Description
+        </h3>
         {isEditing ? (
           <form ref={formRef} className="space-y-2" action={onSubmit}>
             <FormTextarea
@@ -86,14 +86,19 @@ const Description = ({ data }: DescriptionProps) => {
             />
             <div className="space-x-2">
               <FormButton>Save</FormButton>
-              <Button type="button" onClick={DisableEditing} variant="outline">
+              <Button
+                type="button"
+                size="sm"
+                onClick={DisableEditing}
+                variant="ghost"
+              >
                 Cancel
               </Button>
             </div>
           </form>
         ) : (
           <div
-            className="min-h-[78px] bg-neutral-200 text-sm font-medium py-3 px-3.5 rounded-md"
+            className="min-h-24 rounded-md bg-neutral-100 px-3.5 py-3 text-sm text-neutral-800 whitespace-pre-wrap wrap-break-word transition-colors hover:bg-neutral-200/70"
             role="button"
             onClick={EnableEditing}
           >
@@ -107,12 +112,9 @@ const Description = ({ data }: DescriptionProps) => {
 
 Description.Skeleton = () => {
   return (
-    <div className="flex items-start gap-x-3 w-full">
-      <Skeleton className="h-6 w-6 bg-neutral-200" />
-      <div className="w-full">
-        <Skeleton className="h-6 w-24 mb-2 bg-neutral-200" />
-        <Skeleton className="h-[78px] w-full bg-neutral-200" />
-      </div>
+    <div>
+      <Skeleton className="h-5 w-24 mb-2" />
+      <Skeleton className="h-24 w-full" />
     </div>
   );
 };

@@ -10,7 +10,7 @@ import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
   if (!userId || !orgId) {
     return {
       error: "Unauthorized",
@@ -24,6 +24,8 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     card = await db.card.delete({
       where: {
         id,
+        // Only archived items can be deleted for good.
+        archivedAt: { not: null },
         list: {
           board: {
             orgId,
@@ -44,7 +46,7 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     };
   }
 
-  revalidatePath(`/organization/${boardId}`);
+  revalidatePath(`/board/${boardId}`);
   return { data: card };
 };
 

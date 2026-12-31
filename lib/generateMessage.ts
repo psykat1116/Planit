@@ -9,6 +9,10 @@ export const generateMessage = (log: AuditLog) => {
       return `Updated ${entityType.toLowerCase()} "${entityTitle}"`;
     case ACTION.DELETE:
       return `Deleted ${entityType.toLowerCase()} "${entityTitle}"`;
+    case ACTION.ARCHIVE:
+      return `Archived ${entityType.toLowerCase()} "${entityTitle}"`;
+    case ACTION.RESTORE:
+      return `Restored ${entityType.toLowerCase()} "${entityTitle}"`;
     default:
       return `Unknown Action ${entityType.toLowerCase()} "${entityTitle}"`;
   }

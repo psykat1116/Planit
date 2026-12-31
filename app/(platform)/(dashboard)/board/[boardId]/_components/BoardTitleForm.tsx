@@ -47,7 +47,7 @@ const BoardTitleForm = ({ data }: BoardTitleFormProps) => {
   if (isEditing) {
     return (
       <form
-        className="flex items-center gap-x-2"
+        className="-ml-2 max-w-lg"
         ref={formRef}
         action={onSubmit}
       >
@@ -56,7 +56,7 @@ const BoardTitleForm = ({ data }: BoardTitleFormProps) => {
           ref={inputRef}
           onBlur={onBlur}
           defaultValue={title}
-          className="text-lg font-bold px-[7px] py-1 bg-transparent h-7 focus-visible:outline-none focus-visible:ring-transparent border-none"
+          className="h-10 w-full max-w-lg border-white/60 bg-black/30 px-2 text-2xl font-bold tracking-tight text-white focus-visible:ring-white sm:text-3xl"
         />
       </form>
     );
@@ -65,10 +65,10 @@ const BoardTitleForm = ({ data }: BoardTitleFormProps) => {
   return (
     <Button
       onClick={enableEditing}
-      className="font-bold text-lg h-auto w-auto p-1 px-2 rounded-sm"
+      className="-ml-2 h-10 max-w-full justify-start px-2 text-2xl font-bold tracking-tight sm:text-3xl"
       variant="transparent"
     >
-      {title}
+      <span className="truncate">{title}</span>
     </Button>
   );
 };

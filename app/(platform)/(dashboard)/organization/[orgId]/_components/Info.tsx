@@ -2,7 +2,6 @@
 import React from "react";
 import { useOrganization } from "@clerk/nextjs";
 import Image from "next/image";
-import { CreditCard } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface InfoProps {
@@ -11,25 +10,28 @@ interface InfoProps {
 
 const Info = ({ isPro }: InfoProps) => {
   const { organization, isLoaded } = useOrganization();
-  if (!isLoaded) {
+  // The organization is null until OrgControl sets the active one.
+  if (!isLoaded || !organization) {
     return <Info.Skeleton />;
   }
   return (
-    <div className="flex items-center gap-x-4">
-      <div className="w-[60px] h-[60px] relative">
+    <div className="mb-10 flex items-center gap-x-4">
+      <div className="w-14 h-14 relative shrink-0">
         <Image
           fill
-          src={organization?.imageUrl!}
-          alt="Org"
-          className="rounded-md object-cover"
+          sizes="56px"
+          src={organization.imageUrl}
+          alt=""
+          className="rounded-lg object-cover"
         />
       </div>
-      <div className="space-y-1">
-        <p className="font-semibold text-xl capitalize">{organization?.name}</p>
-        <div className="flex items-center text-xs text-muted-foreground">
-          <CreditCard className="h-3 w-3 mr-1" />
-          {isPro ? "Pro" : "Free"}
-        </div>
+      <div className="min-w-0">
+        <h1 className="truncate text-2xl font-bold tracking-tight text-brand-ink capitalize">
+          {organization.name}
+        </h1>
+        <p className="text-sm text-neutral-600">
+          {isPro ? "Pro plan" : "Free plan"}
+        </p>
       </div>
     </div>
   );
@@ -39,16 +41,11 @@ Info.displayName = "Info";
 
 Info.Skeleton = () => {
   return (
-    <div className="flex items-center gap-x-4">
-      <div className="w-[60px] h-[60px] relative">
-        <Skeleton className="w-full h-full absolute" />
-      </div>
+    <div className="mb-10 flex items-center gap-x-4">
+      <Skeleton className="h-14 w-14 rounded-lg" />
       <div className="space-y-2">
-        <Skeleton className="w-[200px] h-10" />
-        <div className="flex items-center">
-          <Skeleton className="h-4 w-4 mr-2" />
-          <Skeleton className="h-4 w-[100px]" />
-        </div>
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-4 w-20" />
       </div>
     </div>
   );

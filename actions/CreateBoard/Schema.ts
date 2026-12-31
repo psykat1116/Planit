@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { templateIds } from "@/lib/templates";
 
 export const CreateBoard = z.object({
   title: z
     .string({
-      required_error: "Title is required",
-      invalid_type_error: "Title is invalid type",
+      error: (issue) =>
+        issue.input === undefined
+          ? "Title is required"
+          : "Title is invalid type",
     })
     .min(3, {
       message: "Title is too short",
@@ -13,7 +16,10 @@ export const CreateBoard = z.object({
       message: "Title is too long",
     }),
   image: z.string({
-    required_error: "Image is required",
-    invalid_type_error: "Image is invalid type",
+    error: (issue) =>
+      issue.input === undefined
+        ? "Image is required"
+        : "Image is invalid type",
   }),
+  template: z.enum(templateIds).optional(),
 });

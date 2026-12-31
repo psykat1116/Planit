@@ -6,7 +6,7 @@ import QueryProvider from "@/components/provider/QueryProvider";
 
 const PlatFormLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <ClerkProvider>
+    <ClerkProvider afterSignOutUrl="/">
       <QueryProvider>
         <Toaster />
         <ModalProvider />

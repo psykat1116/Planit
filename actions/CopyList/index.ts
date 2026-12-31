@@ -5,11 +5,12 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { createSafeAction } from "@/lib/CreateSafeAction";
 import { CopyList } from "./schema";
+import { copyCardParts } from "@/lib/copyCardParts";
 import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
   if (!userId || !orgId) {
     return {
       error: "Unauthorized",
@@ -29,7 +30,10 @@ const handler = async (data: InputType): Promise<ReturnType> => {
         },
       },
       include: {
-        cards: true,
+        cards: {
+          where: { archivedAt: null },
+          include: { labels: true, checklist: true },
+        },
       },
     });
 
@@ -59,13 +63,14 @@ const handler = async (data: InputType): Promise<ReturnType> => {
         title: `${existedList.title} - Copy`,
         order,
         cards: {
-          createMany: {
-            data: existedList.cards.map((card) => ({
-              title: card.title,
-              description: card.description,
-              order: card.order,
-            })),
-          },
+          create: existedList.cards.map((card) => ({
+            title: card.title,
+            description: card.description,
+            order: card.order,
+            dueDate: card.dueDate,
+            isComplete: card.isComplete,
+            ...copyCardParts(card),
+          })),
         },
       },
       include: {
@@ -81,11 +86,11 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     });
   } catch (error) {
     return {
-      error: "Failed to copy board",
+      error: "Failed to copy list",
     };
   }
 
-  revalidatePath(`/organization/${boardId}`);
+  revalidatePath(`/board/${boardId}`);
   return { data: list };
 };
 

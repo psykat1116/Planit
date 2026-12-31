@@ -26,7 +26,7 @@ const Hint: React.FC<HintProps> = ({
         <TooltipContent
           side={side}
           sideOffset={sideOffset}
-          className="text-xs max-w-[220px] break-words capitalize"
+          className="text-xs max-w-[220px] wrap-break-word"
         >
           {description}
         </TooltipContent>

@@ -7,15 +7,16 @@ import BoardNavbar from "./_components/BoardNavbar";
 export async function generateMetadata({
   params,
 }: {
-  params: { boardId: string };
+  params: Promise<{ boardId: string }>;
 }) {
-  const { orgId } = auth();
+  const { boardId } = await params;
+  const { orgId } = await auth();
   if (!orgId) {
     return { title: "Board" };
   }
   const board = await db.board.findUnique({
     where: {
-      id: params.boardId,
+      id: boardId,
       orgId,
     },
   });
@@ -29,17 +30,21 @@ const BoardIdLayout = async ({
   params,
 }: {
   children: React.ReactNode;
-  params: { boardId: string };
+  params: Promise<{ boardId: string }>;
 }) => {
-  const { orgId } = auth();
-  if (!orgId) {
+  const { boardId } = await params;
+  const { orgId, userId } = await auth();
+  if (!orgId || !userId) {
     return redirect("/select-org");
   }
 
   const board = await db.board.findUnique({
     where: {
-      id: params.boardId,
+      id: boardId,
       orgId,
+    },
+    include: {
+      stars: { where: { userId } },
     },
   });
 
@@ -47,14 +52,14 @@ const BoardIdLayout = async ({
     return notFound();
   }
 
+  if (board.archivedAt) {
+    return redirect(`/organization/${orgId}`);
+  }
+
   return (
-    <div
-      style={{ backgroundImage: `url(${board.imageFullUrl})` }}
-      className="relative h-full bg-no-repeat bg-cover bg-center"
-    >
-      <BoardNavbar data={board} />
-      <div className="absolute inset-0 bg-black/30" />
-      <main className="relative pt-[7.5rem] h-full">{children}</main>
+    <div className="flex h-full flex-col bg-white pt-16">
+      <BoardNavbar data={board} starred={board.stars.length > 0} />
+      <main className="min-h-0 flex-1">{children}</main>
     </div>
   );
 };

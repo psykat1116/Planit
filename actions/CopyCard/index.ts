@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache";
 import { createSafeAction } from "@/lib/CreateSafeAction";
 import { CopyCard } from "./schema";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
+import { copyCardParts } from "@/lib/copyCardParts";
 import { createAuditLog } from "@/lib/CreateAuditLog";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
   if (!userId || !orgId) {
     return {
       error: "Unauthorized",
@@ -28,6 +29,10 @@ const handler = async (data: InputType): Promise<ReturnType> => {
             orgId,
           },
         },
+      },
+      include: {
+        labels: true,
+        checklist: true,
       },
     });
 
@@ -56,7 +61,10 @@ const handler = async (data: InputType): Promise<ReturnType> => {
         listId: existedCard.listId,
         title: `${existedCard.title} - Copy`,
         description: existedCard.description,
+        dueDate: existedCard.dueDate,
+        isComplete: existedCard.isComplete,
         order,
+        ...copyCardParts(existedCard),
       },
     });
 
@@ -72,7 +80,7 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     };
   }
 
-  revalidatePath(`/organization/${boardId}`);
+  revalidatePath(`/board/${boardId}`);
   return { data: card };
 };
 

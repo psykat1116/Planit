@@ -10,9 +10,10 @@ import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 import { increamentAvilableCount, hasAvailableCount } from "@/lib/orgLimit";
 import { checkSubscription } from "@/lib/subscription";
+import { boardTemplates } from "@/lib/templates";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
 
   if (!userId || !orgId) {
     return {
@@ -30,7 +31,8 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     };
   }
 
-  const { title, image } = data;
+  const { title, image, template = "blank" } = data;
+  const { lists, labels } = boardTemplates[template];
 
   const [imageId, imageThumbUrl, imageFullUrl, imageLinkHTML, imageUserName] =
     image.split("|");
@@ -58,6 +60,10 @@ const handler = async (data: InputType): Promise<ReturnType> => {
         imageFullUrl,
         imageLinkHTML,
         imageUserName,
+        lists: {
+          create: lists.map((title, index) => ({ title, order: index + 1 })),
+        },
+        labels: { create: labels },
       },
     });
 

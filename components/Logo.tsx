@@ -1,27 +1,23 @@
-import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import { cn } from "@/lib/utils";
+import LogoMark from "./LogoMark";
 
-const Logo = () => {
+interface LogoProps {
+  className?: string;
+}
+
+const Logo = ({ className }: LogoProps) => {
   return (
-    <Link href="/">
-      <div className="hover:opacity-75 trasition items-center gap-x-2 hidden md:flex">
-        <Image
-          src="/Logo.svg"
-          alt="Logo"
-          height={30}
-          width={30}
-          className="hidden dark:block"
-        />
-        <Image
-          src="/Logo.svg"
-          alt="Logo"
-          height={30}
-          width={30}
-          className="dark:hidden"
-        />
-        <p className="text-lg text-neutral-700 font-semibold">Planit</p>
-      </div>
+    <Link
+      href="/"
+      className={cn(
+        "hover:opacity-75 transition items-center gap-x-2 hidden md:flex text-brand-ink",
+        className
+      )}
+    >
+      <LogoMark className="h-7 w-7" />
+      <span className="text-lg font-semibold tracking-tight">Planit</span>
     </Link>
   );
 };

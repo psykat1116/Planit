@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { useEventListener, useOnClickOutside } from "usehooks-ts";
 
 interface CardFormProps {
-  ref: React.RefObject<HTMLTextAreaElement>;
+  ref: React.RefObject<HTMLTextAreaElement | null>;
   isEditing: boolean;
   EnableEditing: () => void;
   DisableEditing: () => void;
@@ -56,7 +56,7 @@ const CardForm: React.FC<CardFormProps> = ({
     }
   };
 
-  useOnClickOutside(formRef, DisableEditing);
+  useOnClickOutside(formRef as React.RefObject<HTMLElement>, DisableEditing);
   useEventListener("keydown", onKeyDown);
 
   if (isEditing) {
@@ -70,11 +70,11 @@ const CardForm: React.FC<CardFormProps> = ({
           id="title"
           onKeyDown={onTextareaKeyDown}
           ref={ref}
-          placeholder="Enter a Title For This Card"
+          placeholder="Enter a title for this card"
           errors={fieldErrors}
         />
         <div className="flex items-center gap-x-1">
-          <FormButton>Add Card</FormButton>
+          <FormButton>Add card</FormButton>
           <Button onClick={DisableEditing} size="sm" variant="outline">
             Cancel
           </Button>
@@ -84,9 +84,9 @@ const CardForm: React.FC<CardFormProps> = ({
   }
 
   return (
-    <div className="pt-2 px-2" onClick={EnableEditing}>
+    <div className="px-2" onClick={EnableEditing}>
       <Button
-        className="h-auto px-2 py-1.5 w-full justify-start text-muted-foreground text-sm"
+        className="h-9 w-full justify-start px-2 text-sm font-normal text-neutral-600 hover:bg-black/5"
         size="sm"
         variant="ghost"
       >

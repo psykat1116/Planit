@@ -60,16 +60,17 @@ const NavItem = ({
       <AccordionTrigger
         onClick={() => onExpand(organization.id)}
         className={cn(
-          "flex items-center gap-x-2 p-1.5 text-neutral-700 rounded-md hover:bg-neutral-500/10 transition text-start no-underline hover:no-underline",
-          isActive && !isExpanded && "bg-sky-500/10 text-sky-700"
+          "flex items-center gap-x-2 p-2 text-neutral-800 rounded-md hover:bg-neutral-100 transition text-start no-underline hover:no-underline",
+          isActive && !isExpanded && "bg-brand/10 text-fuchsia-800 hover:bg-brand/10"
         )}
       >
-        <div className="flex items-center gap-x-2">
-          <div className="w-7 h-7 relative">
+        <div className="flex min-w-0 items-center gap-x-2.5">
+          <div className="w-7 h-7 relative shrink-0">
             <Image
               src={organization.imageUrl}
-              alt="OrgImage"
+              alt=""
               fill
+              sizes="28px"
               className="rounded-sm object-cover"
             />
           </div>
@@ -78,15 +79,17 @@ const NavItem = ({
           </span>
         </div>
       </AccordionTrigger>
-      <AccordionContent className="pt-1 text-neutral-700">
+      <AccordionContent className="pt-1 pb-2 text-neutral-700">
         {routes.map((route) => (
           <Button
             key={route.href}
+            aria-current={pathname === route.href ? "page" : undefined}
             size="sm"
             onClick={() => onClick(route.href)}
             className={cn(
-              "w-full font-normal justify-start pl-10 mb-1",
-              pathname === route.href && "bg-sky-500/10 text-sky-700"
+              "w-full font-normal justify-start pl-11 mb-0.5 hover:bg-neutral-100",
+              pathname === route.href &&
+                "bg-brand/10 font-medium text-fuchsia-800 hover:bg-brand/10 hover:text-fuchsia-800"
             )}
             variant="ghost"
           >
@@ -103,11 +106,9 @@ NavItem.displayName = "NavItem";
 
 NavItem.Skeleton = () => {
   return (
-    <div className="flex items-center gap-x-2">
-      <div className="w-10 h-10 relative shrink-0">
-        <Skeleton className="h-full w-full absolute" />
-      </div>
-      <Skeleton className="h-10 w-full" />
+    <div className="flex items-center gap-x-2.5 p-2">
+      <Skeleton className="h-7 w-7 shrink-0 rounded-sm" />
+      <Skeleton className="h-5 w-full" />
     </div>
   );
 };

@@ -10,13 +10,14 @@ generator client {
 
 datasource db {
   provider = "cockroachdb"
-  url      = env("DATABASE_URL")
 }
 
 enum ACTION {
   CREATE
   UPDATE
   DELETE
+  ARCHIVE
+  RESTORE
 }
 
 enum ENTITY_TYPE {
@@ -26,27 +27,44 @@ enum ENTITY_TYPE {
 }
 
 model Board {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   orgId         String
   title         String
   imageId       String
-  imageThumbUrl String   @db.String
-  imageFullUrl  String   @db.String
-  imageUserName String   @db.String
-  imageLinkHTML String   @db.String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  imageThumbUrl String      @db.String
+  imageFullUrl  String      @db.String
+  imageUserName String      @db.String
+  imageLinkHTML String      @db.String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  archivedAt    DateTime?
   lists         List[]
+  labels        Label[]
+  stars         BoardStar[]
+
+  @@index([orgId])
+}
+
+// A board that one person marked as a favourite.
+model BoardStar {
+  boardId   String   @db.Uuid
+  userId    String
+  createdAt DateTime @default(now())
+
+  board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@id([boardId, userId])
 }
 
 model List {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title     String
-  order     Int
-  boardId   String   @db.Uuid
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  cards     Card[]
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title      String
+  order      Int
+  boardId    String    @db.Uuid
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  archivedAt DateTime?
+  cards      Card[]
 
   board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
 
@@ -54,17 +72,92 @@ model List {
 }
 
 model Card {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   title       String
   order       Int
-  description String?  @db.String
-  listId      String   @db.Uuid
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  description String?   @db.String
+  listId      String    @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  archivedAt  DateTime?
+  dueDate     DateTime?
+  isComplete  Boolean   @default(false)
 
-  list List @relation(fields: [listId], references: [id], onDelete: Cascade)
+  list      List            @relation(fields: [listId], references: [id], onDelete: Cascade)
+  labels    CardLabel[]
+  checklist ChecklistItem[]
+  members   CardMember[]
+  comments  Comment[]
 
   @@index([listId])
+}
+
+// Labels belong to a board. `color` is a key from lib/labels.ts.
+model Label {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  boardId   String   @db.Uuid
+  name      String
+  color     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  board Board       @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  cards CardLabel[]
+
+  @@index([boardId])
+}
+
+model CardLabel {
+  cardId  String @db.Uuid
+  labelId String @db.Uuid
+
+  card  Card  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  label Label @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, labelId])
+  @@index([labelId])
+}
+
+model ChecklistItem {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cardId    String   @db.Uuid
+  title     String
+  isDone    Boolean  @default(false)
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
+}
+
+// People live in Clerk. The name and picture are copied when they are added.
+model CardMember {
+  cardId    String   @db.Uuid
+  userId    String
+  userName  String
+  userImage String   @db.String
+  createdAt DateTime @default(now())
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@id([cardId, userId])
+}
+
+model Comment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cardId    String   @db.Uuid
+  userId    String
+  userName  String
+  userImage String   @db.String
+  text      String   @db.String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
 }
 
 model AuditLog {

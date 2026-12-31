@@ -6,12 +6,11 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { createSafeAction } from "@/lib/CreateSafeAction";
 import { DeleteList } from "./schema";
-import { redirect } from "next/navigation";
 import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
   if (!userId || !orgId) {
     return {
       error: "Unauthorized",
@@ -25,6 +24,8 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     list = await db.list.delete({
       where: {
         id,
+        // Only archived items can be deleted for good.
+        archivedAt: { not: null },
         boardId,
         board: {
           orgId,
@@ -40,11 +41,11 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     });
   } catch (error) {
     return {
-      error: "Failed to delete board",
+      error: "Failed to delete list",
     };
   }
 
-  revalidatePath(`/organization/${boardId}`);
+  revalidatePath(`/board/${boardId}`);
   return { data: list };
 };
 

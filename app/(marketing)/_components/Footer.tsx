@@ -4,15 +4,13 @@ import { Button } from "@/components/ui/button";
 
 const Footer = () => {
   return (
-    <div className="fixed bottom-0 px-4 py-2 border-t bg-slate-100 w-full">
-      <div className="md:max-w-screen-2xl mx-auto flex items-center w-full justify-between">
-        <Logo />
-        <div className="space-x-4 md:block md:w-auto flex items-center justify-between w-full">
-          <Button variant="ghost">Privacy Policy</Button>
-          <Button variant="ghost">Terms of Service</Button>
-        </div>
+    <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-8 sm:px-8">
+      <Logo className="flex" />
+      <div className="-mx-4 flex items-center text-neutral-600">
+        <Button variant="ghost">Privacy Policy</Button>
+        <Button variant="ghost">Terms of Service</Button>
       </div>
-    </div>
+    </footer>
   );
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSubscriptionModal } from "@/hooks/useSubscriptionModal";
-import { Dialog, DialogContent } from "../ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import Image from "next/image";
 import { Button } from "../ui/button";
 import { useAction } from "@/hooks/useAction";
@@ -25,25 +25,27 @@ const SubscriptionModal = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md p-0 overflow-hidden">
-        <div className="aspect-video relative flex items-center justify-center">
-          <Image src="/logo.jpg" alt="Hero" className="object-cover" fill />
+      <DialogContent
+        className="max-w-md gap-0 p-0"
+        aria-describedby={undefined}
+      >
+        <div className="aspect-5/2 relative flex items-center justify-center">
+          <Image
+            src="/logo.jpg"
+            alt=""
+            className="object-contain p-4"
+            fill
+            sizes="448px"
+          />
         </div>
-        <div className="text-neutral-700 mx-auto space-y-6 p-6">
-          <h2 className="font-semibold text-xl">
-            Upgrade To Planit Pro Today!
-          </h2>
-          <p className="text-xs font-semibold text-neutral-600">
-            Explore The Best Of Planit
+        <div className="text-neutral-700 space-y-5 p-6 pt-3">
+          <DialogTitle className="text-2xl font-bold tracking-tight text-brand-ink">
+            Upgrade to Planit Pro
+          </DialogTitle>
+          <p className="text-sm">
+            Free workspaces can have up to 5 boards. Pro gives this workspace
+            unlimited boards for ₹99 a month.
           </p>
-          <div className="pl-3">
-            <ul className="text-sm list-disc">
-              <li>Unlimited boards</li>
-              <li>Advanced Checklists</li>
-              <li>Admin and Security Features</li>
-              <li>And More!</li>
-            </ul>
-          </div>
           <Button disabled={isLoading} onClick={onClick} className="w-full">
             Upgrade
           </Button>

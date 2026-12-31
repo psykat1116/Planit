@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import React from "react";
 
 const ActivityList = async () => {
-  const { orgId } = auth();
+  const { orgId } = await auth();
   if (!orgId) {
     return redirect("/select-org");
   }
@@ -20,11 +20,16 @@ const ActivityList = async () => {
     },
   });
 
-  return (
-    <ol className="space-y-4 mt-4">
-      <p className="hidden last:block text-xs text-center text-muted-foreground">
-        No Activity Found Inside This Organization
+  if (auditLogs.length === 0) {
+    return (
+      <p className="mt-4 text-sm text-neutral-600">
+        Nothing here yet. Changes to boards, lists and cards will show up here.
       </p>
+    );
+  }
+
+  return (
+    <ol className="mt-2 divide-y divide-neutral-200 *:py-4">
       {auditLogs.map((log) => (
         <ActivityItem key={log.id} data={log} />
       ))}
@@ -34,18 +39,17 @@ const ActivityList = async () => {
 
 ActivityList.Skeleton = () => {
   return (
-    <ol className="space-y-4 mt-4">
-      <Skeleton className="w-4/5 h-14" />
-      <Skeleton className="w-1/2 h-14" />
-      <Skeleton className="w-4/5 h-14" />
-      <Skeleton className="w-3/4 h-14" />
-      <Skeleton className="w-4/5 h-14" />
-      <Skeleton className="w-5/6 h-14" />
-      <Skeleton className="w-4/5 h-14" />
-      <Skeleton className="w-2/3 h-14" />
-      <Skeleton className="w-4/6 h-14" />
-      <Skeleton className="w-4/5 h-14" />
-    </ol>
+    <div className="mt-2 divide-y divide-neutral-200">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="flex items-start gap-x-3 py-4">
+          <Skeleton className="h-8 w-8 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 };
 

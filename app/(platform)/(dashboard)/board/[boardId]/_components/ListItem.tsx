@@ -10,9 +10,10 @@ import CardItem from "./CardItem";
 interface ListItemProps {
   index: number;
   data: ListWithCards;
+  isDragDisabled: boolean;
 }
 
-const ListItem: React.FC<ListItemProps> = ({ index, data }) => {
+const ListItem: React.FC<ListItemProps> = ({ index, data, isDragDisabled }) => {
   const textareaRef = useRef<ElementRef<"textarea">>(null);
   const [isEditing, setIsEditing] = useState(false);
   const DisableEditing = () => setIsEditing(false);
@@ -23,30 +24,43 @@ const ListItem: React.FC<ListItemProps> = ({ index, data }) => {
     });
   };
   return (
-    <Draggable draggableId={data.id} index={index}>
+    <Draggable
+      draggableId={data.id}
+      index={index}
+      isDragDisabled={isDragDisabled}
+    >
       {(provided) => (
         <li
           {...provided.draggableProps}
           ref={provided.innerRef}
-          className="shrink-0 h-full w-[272px] select-none"
+          className="shrink-0 h-full w-72 select-none"
         >
           <div
             {...provided.dragHandleProps}
-            className="w-full rounded-md bg-[#f1f1f4] shadow-md pb-2"
+            className="w-full rounded-xl bg-[#f1f1f4] pb-2"
           >
-            <ListHeader data={data} onAddCard={EnableEditing} />
+            <ListHeader
+              data={data}
+              cardCount={data.cards.length}
+              onAddCard={EnableEditing}
+            />
             <Droppable droppableId={data.id} type="card">
-              {(provided) => (
+              {(provided, snapshot) => (
                 <ol
                   ref={provided.innerRef}
                   {...provided.droppableProps}
                   className={cn(
-                    "mx-1 px-1 py-0.5 flex flex-col gap-y-2",
-                    data.cards.length > 0 && "mt-2"
+                    "mx-1 flex min-h-3 flex-col rounded-lg px-1 pt-1 transition-colors",
+                    snapshot.isDraggingOver && "bg-brand/10"
                   )}
                 >
                   {data.cards.map((card, index) => (
-                    <CardItem key={card.id} index={index} data={card} />
+                    <CardItem
+                      key={card.id}
+                      index={index}
+                      data={card}
+                      isDragDisabled={isDragDisabled}
+                    />
                   ))}
                   {provided.placeholder}
                 </ol>

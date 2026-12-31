@@ -44,7 +44,7 @@ const ListForm = () => {
   };
 
   useEventListener("keydown", onKeyDown);
-  useOnClickOutside(formRef, DisableEditing);
+  useOnClickOutside(formRef as React.RefObject<HTMLElement>, DisableEditing);
 
   const onSubmit = async (formData: FormData) => {
     const title = formData.get("title") as string;
@@ -59,17 +59,17 @@ const ListForm = () => {
         <form
           action={onSubmit}
           ref={formRef}
-          className="w-full p-3 rounded-md bg-[#f1f1f4] space-y-4 shadow-md"
+          className="w-full p-3 rounded-xl bg-[#f1f1f4] space-y-4"
         >
           <FormInput
             ref={inputRef}
             id="title"
             errors={fieldErrors}
-            className="text-sm px-2 py-4 font-medium focus-visible:ring-0 focus-visible:ring-offset-0 ring-0 focus:ring-0 outline-none shadow-sm transition"
+            className="text-sm px-2 py-4 font-medium focus-visible:ring-0 focus-visible:ring-offset-0 ring-0 focus:ring-0 outline-hidden shadow-xs transition"
             placeholder="Enter list title"
           />
           <div className="flex items-center gap-x-1">
-            <FormButton>Add List</FormButton>
+            <FormButton>Add list</FormButton>
             <Button
               onClick={DisableEditing}
               size="sm"
@@ -86,15 +86,14 @@ const ListForm = () => {
 
   return (
     <ListWrapper>
-      <form className="w-full rounded-sm space-y-4 shadow-md">
-        <button
-          className="w-full rounded-sm bg-white/40 hover:bg-white/90 transition p-3 flex items-center font-medium text-sm"
-          onClick={EnableEditing}
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Add a List
-        </button>
-      </form>
+      <button
+        type="button"
+        className="flex h-12 w-full items-center rounded-xl border border-dashed border-neutral-400 px-3 text-sm font-medium text-neutral-700 transition-colors hover:border-brand hover:bg-brand/5 hover:text-fuchsia-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        onClick={EnableEditing}
+      >
+        <Plus className="h-4 w-4 mr-2" />
+        Add a list
+      </button>
     </ListWrapper>
   );
 };

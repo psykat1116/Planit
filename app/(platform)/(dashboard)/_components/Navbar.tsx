@@ -8,12 +8,10 @@ import FormPopover from "@/components/form/FormPopover";
 
 const Navbar = () => {
   return (
-    <nav className="px-4 fixed z-50 top-0 w-full h-16 border-b shadow-sm bg-white flex items-center">
+    <nav className="px-4 sm:px-6 fixed z-50 top-0 w-full h-16 border-b border-neutral-200 bg-white flex items-center">
       <MobileSidebar />
-      <div className="hidden md:flex">
-        <Logo />
-      </div>
-      <div className="ml-auto flex items-center gap-x-2">
+      <Logo />
+      <div className="ml-auto flex items-center gap-x-3">
         <OrganizationSwitcher
           hidePersonal
           afterCreateOrganizationUrl="/organization/:id"
@@ -25,37 +23,35 @@ const Navbar = () => {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                border: "1px solid #f5f5f5",
-                borderRadius: "0.3rem",
+              },
+              organizationSwitcherTrigger: {
+                height: "2.25rem",
+                padding: "0 0.5rem",
               },
             },
           }}
         />
-        <FormPopover align="start" side="bottom" sideOffset={18}>
-          <Button
-            size="sm"
-            className="rounded-sm hidden md:block h-auto py-1.5 px-2"
-            variant="outline"
-          >
-            Create
+        <FormPopover align="end" side="bottom" sideOffset={14}>
+          <Button size="sm" className="hidden md:inline-flex">
+            <Plus className="h-4 w-4 mr-1.5" />
+            New board
           </Button>
         </FormPopover>
-        <FormPopover>
+        <FormPopover align="end" side="bottom" sideOffset={14}>
           <Button
-            size="sm"
-            className="rounded-sm md:hidden block"
-            variant="outline"
+            size="icon"
+            className="md:hidden h-9 w-9"
+            aria-label="New board"
           >
             <Plus className="h-4 w-4" />
           </Button>
         </FormPopover>
         <UserButton
-          afterSignOutUrl="/"
           appearance={{
             elements: {
               avatarBox: {
-                height: 25,
-                width: 25,
+                height: 32,
+                width: 32,
               },
             },
           }}

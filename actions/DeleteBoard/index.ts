@@ -6,14 +6,13 @@ import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { createSafeAction } from "@/lib/CreateSafeAction";
 import { DeleteBoard } from "./schema";
-import { redirect } from "next/navigation";
 import { createAuditLog } from "@/lib/CreateAuditLog";
 import { ACTION, ENTITY_TYPE } from "@prisma/client";
 import { decreamentAvilableCount } from "@/lib/orgLimit";
 import { checkSubscription } from "@/lib/subscription";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
   if (!userId || !orgId) {
     return {
       error: "Unauthorized",
@@ -28,6 +27,8 @@ const handler = async (data: InputType): Promise<ReturnType> => {
     board = await db.board.delete({
       where: {
         id,
+        // Only archived items can be deleted for good.
+        archivedAt: { not: null },
         orgId,
       },
     });
@@ -49,7 +50,7 @@ const handler = async (data: InputType): Promise<ReturnType> => {
   }
 
   revalidatePath(`/organization/${orgId}`);
-  redirect(`/organization/${orgId}`);
+  return { data: board };
 };
 
 export const deleteBoard = createSafeAction(DeleteBoard, handler);

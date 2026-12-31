@@ -5,7 +5,6 @@ import { Plus } from "lucide-react";
 import { useLocalStorage } from "usehooks-ts";
 import { useOrganization, useOrganizationList } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Accordion } from "@/components/ui/accordion";
 import NavItem from "./NavItem";
@@ -54,10 +53,7 @@ const Sidebar = ({ storageKey = "p-sidebar-state" }: SidebarProps) => {
   if (!isLoadedOrg || !isLoadedOrgList || userMemberships.isLoading) {
     return (
       <>
-        <div className="flex items-center justify-between mb-2">
-          <Skeleton className="h-10 w-1/2" />
-          <Skeleton className="h-10 w-10" />
-        </div>
+        <Skeleton className="mb-4 h-5 w-24" />
         <div className="space-y-2">
           <NavItem.Skeleton />
           <NavItem.Skeleton />
@@ -69,16 +65,15 @@ const Sidebar = ({ storageKey = "p-sidebar-state" }: SidebarProps) => {
 
   return (
     <>
-      <div className="font-medium text-xs flex items-center mb-1 rounded-sm">
+      <div className="mb-2 flex items-center justify-between pl-2">
+        <p className="text-sm font-medium text-neutral-600">Workspaces</p>
         <Button
           asChild
           variant="ghost"
           size="icon"
-          type="button"
-          className="w-full"
+          className="h-9 w-9 text-neutral-600"
         >
-          <Link href="/select-org" className="flex justify-between px-2">
-            <span>Workspaces</span>
+          <Link href="/select-org" aria-label="Add or switch workspace">
             <Plus className="h-4 w-4" />
           </Link>
         </Button>
@@ -86,19 +81,16 @@ const Sidebar = ({ storageKey = "p-sidebar-state" }: SidebarProps) => {
       <Accordion
         type="multiple"
         defaultValue={deafultAccordionValue}
-        className="space-y-2"
+        className="space-y-1"
       >
         {userMemberships.data.map(({ organization }) => (
-          <>
-            <Separator />
-            <NavItem
-              isActive={activeOrganization?.id === organization.id}
-              key={organization.id}
-              isExpanded={expanded[organization.id]}
-              organization={organization as Organization}
-              onExpand={onExpand}
-            />
-          </>
+          <NavItem
+            key={organization.id}
+            isActive={activeOrganization?.id === organization.id}
+            isExpanded={expanded[organization.id]}
+            organization={organization as Organization}
+            onExpand={onExpand}
+          />
         ))}
       </Accordion>
     </>

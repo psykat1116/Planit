@@ -10,10 +10,15 @@ import { toast } from "sonner";
 
 interface ListHeaderProps {
   data: List;
+  cardCount: number;
   onAddCard: () => void;
 }
 
-const ListHeader: React.FC<ListHeaderProps> = ({ data, onAddCard }) => {
+const ListHeader: React.FC<ListHeaderProps> = ({
+  data,
+  cardCount,
+  onAddCard,
+}) => {
   const { execute } = useAction(updateList, {
     onSuccess: (d) => {
       toast.success(`Renamed To "${d.title}"`);
@@ -61,11 +66,11 @@ const ListHeader: React.FC<ListHeaderProps> = ({ data, onAddCard }) => {
   };
 
   return (
-    <div className="pt-2 px-2 font-semibold flex justify-between items-start gap-x-2">
+    <div className="flex items-center justify-between gap-x-1 px-2 pb-1 pt-2">
       {isEditing ? (
         <form ref={formRef} action={onSubmit} className="flex-1 px-[2px]">
-          <input hidden id="id" name="id" value={data.id} />
-          <input hidden id="boardId" name="boardId" value={data.boardId} />
+          <input type="hidden" id="id" name="id" value={data.id} />
+          <input type="hidden" id="boardId" name="boardId" value={data.boardId} />
           <FormInput
             ref={inputRef}
             onBlur={onBlur}
@@ -79,9 +84,12 @@ const ListHeader: React.FC<ListHeaderProps> = ({ data, onAddCard }) => {
       ) : (
         <div
           onClick={EnableEditing}
-          className="w-full text-sm px-2.5 py-1 h-7 font-medium border-transparent"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-x-2 px-2 py-1.5 text-sm"
         >
-          {data.title}
+          <span className="truncate font-semibold text-neutral-900">
+            {data.title}
+          </span>
+          <span className="tabular-nums text-neutral-600">{cardCount}</span>
         </div>
       )}
       <ListOptions data={data} onAddCard={onAddCard}/>

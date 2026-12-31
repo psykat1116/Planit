@@ -8,7 +8,7 @@ import { createSafeAction } from "@/lib/CreateSafeAction";
 import { UpdateListOrder } from "./Schema";
 
 const handler = async (data: InputType): Promise<ReturnType> => {
-  const { userId, orgId } = auth();
+  const { userId, orgId } = await auth();
 
   if (!userId || !orgId) {
     return {

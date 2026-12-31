@@ -3,10 +3,10 @@ import { db } from "./db";
 
 const DAY_IN_MS = 86400000;
 
-export const checkSubscription = async () => {
-  const { orgId } = auth();
+export const getSubscription = async () => {
+  const { orgId } = await auth();
   if (!orgId) {
-    return false;
+    return { isPro: false, endedAt: null };
   }
 
   const orgSubscription = await db.orgSubscription.findUnique({
@@ -14,20 +14,22 @@ export const checkSubscription = async () => {
       orgId,
     },
     select: {
-      stripeSubscriptionId: true,
       stripeCurrentPeriodEnd: true,
       stripePriceId: true,
-      stripeCustomerId: true,
     },
   });
 
-  if (!orgSubscription) {
-    return false;
+  const periodEnd = orgSubscription?.stripeCurrentPeriodEnd;
+  if (!orgSubscription?.stripePriceId || !periodEnd) {
+    return { isPro: false, endedAt: null };
   }
 
-  const isValid =
-    orgSubscription.stripePriceId &&
-    orgSubscription.stripeCurrentPeriodEnd?.getTime()! + DAY_IN_MS > Date.now();
+  // One extra day, in case the renewal message from Stripe arrives late.
+  const isPro = periodEnd.getTime() + DAY_IN_MS > Date.now();
+  return { isPro, endedAt: isPro ? null : periodEnd };
+};
 
-  return !!isValid;
+export const checkSubscription = async () => {
+  const { isPro } = await getSubscription();
+  return isPro;
 };

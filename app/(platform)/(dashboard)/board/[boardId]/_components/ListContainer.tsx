@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { DragDropContext, Droppable } from "@hello-pangea/dnd";
+import { Label } from "@prisma/client";
+import uniqBy from "lodash/uniqBy";
+import { emptyFilter, isFiltering, matchesFilter } from "@/lib/filterCards";
+import BoardFilter from "./BoardFilter";
 import ListForm from "./ListForm";
 import ListItem from "./ListItem";
 import { useAction } from "@/hooks/useAction";
@@ -11,6 +15,7 @@ import { updateCardOrder } from "@/actions/UpdateCardOrder";
 
 interface ListContainerProps {
   data: ListWithCards[];
+  labels: Label[];
   boardId: string;
 }
 
@@ -21,7 +26,7 @@ function reorder<T>(list: T[], startIndex: number, endIndex: number) {
   return result;
 }
 
-const ListContainer = ({ data, boardId }: ListContainerProps) => {
+const ListContainer = ({ data, labels, boardId }: ListContainerProps) => {
   const { execute: executeListOrder } = useAction(updateListOrder, {
     onSuccess: () => {
       toast.success("List Reorder Successfully");
@@ -39,6 +44,7 @@ const ListContainer = ({ data, boardId }: ListContainerProps) => {
     },
   });
   const [orderedData, setOrderedData] = useState<ListWithCards[]>(data);
+  const [filter, setFilter] = useState(emptyFilter);
 
   useEffect(() => {
     setOrderedData(data);
@@ -129,25 +135,55 @@ const ListContainer = ({ data, boardId }: ListContainerProps) => {
     }
   };
 
+  const isFiltered = isFiltering(filter);
+  const visibleData = isFiltered
+    ? orderedData.map((list) => ({
+        ...list,
+        cards: list.cards.filter((card) => matchesFilter(card, filter)),
+      }))
+    : orderedData;
+
+  const allCards = orderedData.flatMap((list) => list.cards);
+  const members = uniqBy(
+    allCards.flatMap((card) => card.members),
+    "userId"
+  );
+
   return (
-    <DragDropContext onDragEnd={onDragEnd}>
-      <Droppable droppableId="lists" type="list" direction="horizontal">
-        {(provided) => (
-          <ol
-            {...provided.droppableProps}
-            ref={provided.innerRef}
-            className="flex gap-x-3 h-full"
-          >
-            {orderedData.map((list, index) => (
-              <ListItem key={list.id} index={index} data={list} />
-            ))}
-            {provided.placeholder}
-            <ListForm />
-            <div className="flex-shrink-0 w-1" />
-          </ol>
-        )}
-      </Droppable>
-    </DragDropContext>
+    <div className="flex h-full flex-col">
+      <BoardFilter
+        filter={filter}
+        onChange={setFilter}
+        labels={labels}
+        members={members}
+        matchCount={visibleData.flatMap((list) => list.cards).length}
+      />
+      <div className="relative min-h-0 flex-1 overflow-auto px-4 py-4 sm:px-6">
+        <DragDropContext onDragEnd={onDragEnd}>
+          <Droppable droppableId="lists" type="list" direction="horizontal">
+            {(provided) => (
+              <ol
+                {...provided.droppableProps}
+                ref={provided.innerRef}
+                className="flex h-full gap-x-4"
+              >
+                {visibleData.map((list, index) => (
+                  <ListItem
+                    key={list.id}
+                    index={index}
+                    data={list}
+                    isDragDisabled={isFiltered}
+                  />
+                ))}
+                {provided.placeholder}
+                <ListForm />
+                <div className="shrink-0 w-1" />
+              </ol>
+            )}
+          </Droppable>
+        </DragDropContext>
+      </div>
+    </div>
   );
 };
 

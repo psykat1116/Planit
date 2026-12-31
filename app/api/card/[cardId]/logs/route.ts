@@ -5,15 +5,15 @@ import { NextResponse } from "next/server";
 
 export async function GET(
   req: Request,
-  { params }: { params: { cardId: string } }
+  { params }: { params: Promise<{ cardId: string }> }
 ) {
   try {
-    const { orgId, userId } = auth();
+    const { orgId, userId } = await auth();
     if (!orgId || !userId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const cardId = params.cardId;
+    const { cardId } = await params;
 
     if (cardId === undefined || !cardId) {
       return new NextResponse("Bad Request", { status: 400 });

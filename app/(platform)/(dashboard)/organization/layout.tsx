@@ -3,14 +3,12 @@ import Sidebar from "../_components/Sidebar";
 
 const OrganizationLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <main className="pt-16 px-4 mt-4 max-w-[90rem] 2xl:max-w-screen-xl mx-auto">
-      <div className="flex gap-x-7">
-        <div className="w-64 shrink-0 hidden md:block h-full">
-          <Sidebar />
-        </div>
-        {children}
-      </div>
-    </main>
+    <div className="mx-auto flex max-w-6xl gap-x-12 px-4 pt-24 pb-16 sm:px-6">
+      <aside className="hidden w-56 shrink-0 md:block">
+        <Sidebar />
+      </aside>
+      <main className="min-w-0 flex-1">{children}</main>
+    </div>
   );
 };
 
